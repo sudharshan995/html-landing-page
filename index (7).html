@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zeno — Focus App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --ink: #1a1a18;
+      --green: #2d5a3d;
+      --lime: #b8d44a;
+      --warm: #e8e0cc;
+      --muted: #6b6860;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', sans-serif; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 4rem;
+      border-bottom: 1px solid rgba(26,26,24,0.1);
+    }
+    .nav-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.03em; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--green); color: #fff; padding: 0.6rem 1.5rem;
+      font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+      border: none; cursor: pointer; transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #1e3d2a; }
+
+    /* HERO */
+    .hero {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 73px); overflow: hidden;
+    }
+    .hero-left {
+      padding: 5rem 4rem;
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid rgba(26,26,24,0.1);
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--lime); color: var(--ink); padding: 0.35rem 0.9rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.05em;
+      margin-bottom: 2.5rem; width: fit-content;
+      animation: fadeIn 0.6s ease forwards;
+    }
+    .hero-pill::before { content: '●'; font-size: 0.5rem; }
+    h1 {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1.0;
+      letter-spacing: -0.04em; margin-bottom: 1.5rem;
+      animation: fadeIn 0.6s ease 0.15s both;
+    }
+    h1 span { color: var(--green); font-style: italic; }
+    .hero-sub {
+      color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+      max-width: 440px; margin-bottom: 3rem;
+      animation: fadeIn 0.6s ease 0.3s both;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeIn 0.6s ease 0.45s both; }
+    .btn-main {
+      background: var(--ink); color: var(--bg); padding: 0.9rem 2.5rem;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+      border: none; cursor: pointer; transition: transform 0.15s, background 0.2s;
+    }
+    .btn-main:hover { background: var(--green); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent; color: var(--ink); padding: 0.9rem 2rem;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+      border: 1.5px solid rgba(26,26,24,0.2); cursor: pointer; transition: border-color 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .hero-rating { margin-top: 2.5rem; display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; color: var(--muted); animation: fadeIn 0.6s ease 0.6s both; }
+    .stars { color: #f0a500; letter-spacing: -0.1em; }
+
+    .hero-right {
+      background: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .hero-right::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .app-mockup {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      width: 280px; padding: 2rem;
+      position: relative; z-index: 1;
+      animation: float 4s ease-in-out infinite;
+    }
+    .mockup-time { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 0.5rem; }
+    .mockup-label { color: rgba(255,255,255,0.5); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .mockup-task { background: rgba(255,255,255,0.1); padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .mockup-task .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .mockup-task .dot.green { background: var(--lime); }
+    .mockup-task .dot.white { background: rgba(255,255,255,0.4); }
+    .mockup-task span { color: rgba(255,255,255,0.8); font-size: 0.8rem; }
+    .mockup-progress { margin-top: 1.5rem; }
+    .progress-label { display: flex; justify-content: space-between; color: rgba(255,255,255,0.5); font-size: 0.7rem; margin-bottom: 0.5rem; }
+    .progress-bar { height: 4px; background: rgba(255,255,255,0.15); }
+    .progress-fill { height: 100%; background: var(--lime); width: 68%; }
+
+    /* LOGOS */
+    .logos { padding: 2.5rem 4rem; border-bottom: 1px solid rgba(26,26,24,0.1); display: flex; align-items: center; gap: 3rem; overflow: hidden; }
+    .logos-label { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .logos-track { display: flex; gap: 3rem; align-items: center; }
+    .logo-item { font-family: 'Syne', sans-serif; font-weight: 700; color: rgba(26,26,24,0.25); font-size: 0.9rem; letter-spacing: 0.05em; white-space: nowrap; }
+
+    /* FEATURES */
+    .features { padding: 7rem 4rem; }
+    .features-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5rem; }
+    .features-header h2 { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; max-width: 500px; line-height: 1.1; }
+    .features-header p { max-width: 320px; color: var(--muted); line-height: 1.7; font-size: 0.95rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid rgba(26,26,24,0.1); }
+    .feature-item {
+      padding: 2.5rem;
+      border-right: 1px solid rgba(26,26,24,0.1);
+      border-bottom: 1px solid rgba(26,26,24,0.1);
+      transition: background 0.2s;
+    }
+    .feature-item:hover { background: var(--warm); }
+    .feature-item:nth-child(3n) { border-right: none; }
+    .feature-icon { font-size: 2rem; margin-bottom: 1.5rem; }
+    .feature-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .feature-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
+
+    /* PRICING */
+    .pricing { padding: 7rem 4rem; background: var(--ink); color: #f5f2eb; }
+    .pricing h2 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; text-align: center; margin-bottom: 1rem; letter-spacing: -0.03em; }
+    .pricing > p { text-align: center; color: rgba(245,242,235,0.5); margin-bottom: 4rem; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; max-width: 900px; margin: 0 auto; }
+    .pricing-card { border: 1px solid rgba(255,255,255,0.1); padding: 2rem; position: relative; }
+    .pricing-card.featured { border-color: var(--lime); }
+    .pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--lime); color: var(--ink); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; padding: 0.2rem 0.8rem; white-space: nowrap; }
+    .pricing-plan { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 1rem; }
+    .pricing-price { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .pricing-price span { font-size: 1rem; font-weight: 400; color: rgba(255,255,255,0.4); }
+    .pricing-features { list-style: none; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.75rem; }
+    .pricing-features li { font-size: 0.875rem; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 0.5rem; }
+    .pricing-features li::before { content: '✓'; color: var(--lime); font-size: 0.8rem; }
+    .pricing-btn { width: 100%; padding: 0.75rem; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+    .pricing-btn.light { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
+    .pricing-btn.light:hover { background: rgba(255,255,255,0.15); }
+    .pricing-btn.accent { background: var(--lime); color: var(--ink); border: none; }
+    .pricing-btn.accent:hover { background: #cde85a; }
+
+    /* CTA */
+    .cta { padding: 7rem 4rem; text-align: center; border-top: 1px solid rgba(26,26,24,0.1); }
+    .cta h2 { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 1rem; }
+    .cta h2 em { font-style: italic; color: var(--green); }
+    .cta p { color: var(--muted); margin-bottom: 2.5rem; }
+
+    footer { padding: 2rem 4rem; border-top: 1px solid rgba(26,26,24,0.1); display: flex; justify-content: space-between; }
+    footer p { font-size: 0.8rem; color: var(--muted); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    @media (max-width: 900px) {
+      nav, .hero-left, .features, .pricing, .cta, footer, .logos { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { min-height: 350px; }
+      .features-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+      .features-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .feature-item { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Zeno.</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <button class="nav-cta">Start Free Trial</button>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-pill">Now in public beta</div>
+    <h1>Focus.<br/>Deep<br/><span>Work.</span></h1>
+    <p class="hero-sub">Zeno is a distraction-blocking focus app that helps you enter flow state and stay there. Do your best work — consistently.</p>
+    <div class="hero-actions">
+      <button class="btn-main">Get Started Free</button>
+      <button class="btn-ghost">See How It Works</button>
+    </div>
+    <div class="hero-rating">
+      <span class="stars">★★★★★</span>
+      <span><strong>4.9/5</strong> from 2,400+ reviews</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="app-mockup">
+      <div class="mockup-time">24:00</div>
+      <div class="mockup-label">Focus Session Active</div>
+      <div class="mockup-task"><div class="dot green"></div><span>Write project proposal</span></div>
+      <div class="mockup-task"><div class="dot white"></div><span>Review pull requests</span></div>
+      <div class="mockup-task"><div class="dot white"></div><span>Team standup notes</span></div>
+      <div class="mockup-progress">
+        <div class="progress-label"><span>Daily Goal</span><span>68%</span></div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="logos">
+  <span class="logos-label">Trusted by teams at</span>
+  <div class="logos-track">
+    <span class="logo-item">AIRBNB</span>
+    <span class="logo-item">STRIPE</span>
+    <span class="logo-item">NOTION</span>
+    <span class="logo-item">FIGMA</span>
+    <span class="logo-item">LINEAR</span>
+    <span class="logo-item">VERCEL</span>
+  </div>
+</div>
+
+<section class="features" id="features">
+  <div class="features-header">
+    <h2>Everything you need to do deep work.</h2>
+    <p>Zeno combines proven focus techniques with smart automation to eliminate friction and keep you in flow.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item"><div class="feature-icon">⏱️</div><h3 class="feature-title">Pomodoro Timer</h3><p class="feature-desc">Customizable focus intervals with smart break scheduling. The timer adapts to your energy levels throughout the day.</p></div>
+    <div class="feature-item"><div class="feature-icon">🚫</div><h3 class="feature-title">Site Blocker</h3><p class="feature-desc">Block distracting websites during focus sessions. Includes 50+ prebuilt block lists and custom URL rules.</p></div>
+    <div class="feature-item"><div class="feature-icon">📊</div><h3 class="feature-title">Focus Analytics</h3><p class="feature-desc">Detailed insights into your productivity patterns. See when you're most focused and where your time actually goes.</p></div>
+    <div class="feature-item"><div class="feature-icon">🎵</div><h3 class="feature-title">Focus Sounds</h3><p class="feature-desc">Curated ambient soundscapes and binaural beats scientifically designed to enhance concentration.</p></div>
+    <div class="feature-item"><div class="feature-icon">✅</div><h3 class="feature-title">Task Manager</h3><p class="feature-desc">Lightweight task management integrated directly into your focus sessions. Plan your day in under 2 minutes.</p></div>
+    <div class="feature-item"><div class="feature-icon">🔄</div><h3 class="feature-title">Integrations</h3><p class="feature-desc">Connects with Notion, Linear, Todoist, and 20+ other tools. Your tasks, wherever you work.</p></div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <h2>Simple, honest pricing.</h2>
+  <p>Start free. Upgrade when you're ready.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <p class="pricing-plan">Free</p>
+      <div class="pricing-price">$0 <span>/month</span></div>
+      <ul class="pricing-features">
+        <li>5 focus sessions/day</li>
+        <li>Basic site blocker</li>
+        <li>7-day history</li>
+      </ul>
+      <button class="pricing-btn light">Get Started</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-badge">MOST POPULAR</div>
+      <p class="pricing-plan">Pro</p>
+      <div class="pricing-price">$9 <span>/month</span></div>
+      <ul class="pricing-features">
+        <li>Unlimited sessions</li>
+        <li>Advanced analytics</li>
+        <li>All 40+ sounds</li>
+        <li>Full integrations</li>
+      </ul>
+      <button class="pricing-btn accent">Start Free Trial</button>
+    </div>
+    <div class="pricing-card">
+      <p class="pricing-plan">Team</p>
+      <div class="pricing-price">$7 <span>/user/mo</span></div>
+      <ul class="pricing-features">
+        <li>Everything in Pro</li>
+        <li>Team dashboards</li>
+        <li>Admin controls</li>
+      </ul>
+      <button class="pricing-btn light">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Ready to do your <em>best work?</em></h2>
+  <p>Join 50,000+ professionals who use Zeno every day.</p>
+  <button class="btn-main">Start for Free — No Credit Card</button>
+</section>
+
+<footer>
+  <p>© 2026 Zeno, Inc.</p>
+  <p>Privacy · Terms · Support</p>
+</footer>
+
+</body>
+</html>
